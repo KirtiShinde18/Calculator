@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .calculator {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn {
+            transition: all 0.2s ease;
+            user-select: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .btn-number {
+            background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+            color: #1e293b;
+        }
+        
+        .btn-number:hover {
+            background: linear-gradient(145deg, #e2e8f0, #cbd5e1);
+        }
+        
+        .btn-operator {
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+            color: white;
+        }
+        
+        .btn-operator:hover {
+            background: linear-gradient(145deg, #2563eb, #1d4ed8);
+        }
+        
+        .btn-operator.active {
+            background: linear-gradient(145deg, #1d4ed8, #1e40af);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .btn-function {
+            background: linear-gradient(145deg, #6b7280, #4b5563);
+            color: white;
+        }
+        
+        .btn-function:hover {
+            background: linear-gradient(145deg, #4b5563, #374151);
+        }
+        
+        .btn-equals {
+            background: linear-gradient(145deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .btn-equals:hover {
+            background: linear-gradient(145deg, #059669, #047857);
+        }
+        
+        .display {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            color: white;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .ripple {
+            animation: ripple 0.3s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="calculator rounded-3xl shadow-2xl p-6 w-full max-w-sm fade-in">
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-bold text-gray-800 mb-2">Calculator</h1>
+            <div class="w-16 h-1 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mx-auto"></div>
+        </div>
+        
+        <!-- Display -->
+        <div class="display rounded-2xl p-6 mb-6 shadow-inner">
+            <div id="calculation" class="text-sm text-gray-400 h-6 overflow-hidden">
+                <!-- Shows current calculation -->
+            </div>
+            <div id="result" class="text-3xl font-bold text-right mt-2 min-h-[2.5rem] flex items-center justify-end">
+                0
+            </div>
+        </div>
+        
+        <!-- Button Grid -->
+        <div class="grid grid-cols-4 gap-3">
+            <!-- Row 1 -->
+            <button class="btn btn-function rounded-xl h-14 text-lg font-semibold" onclick="clearAll()">AC</button>
+            <button class="btn btn-function rounded-xl h-14 text-lg font-semibold" onclick="clearEntry()">C</button>
+            <button class="btn btn-function rounded-xl h-14 text-lg font-semibold" onclick="backspace()">⌫</button>
+            <button class="btn btn-operator rounded-xl h-14 text-lg font-semibold" onclick="inputOperator('÷')" data-operator="÷">÷</button>
+            
+            <!-- Row 2 -->
+            <button class="btn btn-number rounded-xl h-14 text-lg font-semibold" onclick="inputNumber('7')">7</button>
+            <button class="btn btn-number rounded-xl h-14 text-lg font-semibold" onclick="inputNumber('8')">8</button>
+            <button class="btn btn-number rounded-xl h-14 text-lg font-semibold" onclick="inputNumber('9')">9</button>
+            <button class="btn btn-operator rounded-xl h-14 text-lg font-semibold" onclick="inputOperator('×')" data-operator="×">×</button>
+            
+            <!-- Row 3 -->
+            <button class="btn btn-number rounded-xl h-14 text-lg font-semibold" onclick="inputNumber('4')">4</button>
+            <button class="btn btn-number rounded-xl h-14 text-lg font-semibold" onclick="inputNumber('5')">5</button>
+            <button class="btn btn-number rounded-xl h-14 text-lg font-semibold" onclick="inputNumber('6')">6</button>
+            <button class="btn btn-operator rounded-xl h-14 text-lg font-semibold" onclick="inputOperator('-')" data-operator="-">-</button>
+            
+            <!-- Row 4 -->
+            <button class="btn btn-number rounded-xl h-14 text-lg font-semibold" onclick="inputNumber('1')">1</button>
+            <button class="btn btn-number rounded-xl h-14 text-lg font-semibold" onclick="inputNumber('2')">2</button>
+            <button class="btn btn-number rounded-xl h-14 text-lg font-semibold" onclick="inputNumber('3')">3</button>
+            <button class="btn btn-operator rounded-xl h-14 text-lg font-semibold" onclick="inputOperator('+')" data-operator="+">+</button>
+            
+            <!-- Row 5 -->
+            <button class="btn btn-function rounded-xl h-14 text-lg font-semibold" onclick="toggleSign()">+/-</button>
+            <button class="btn btn-number rounded-xl h-14 text-lg font-semibold" onclick="inputNumber('0')">0</button>
+            <button class="btn btn-number rounded-xl h-14 text-lg font-semibold" onclick="inputDecimal()">.</button>
+            <button class="btn btn-equals rounded-xl h-14 text-lg font-semibold" onclick="calculate()">=</button>
+        </div>
+        
+        <!-- Additional Functions Row -->
+        <div class="grid grid-cols-2 gap-3 mt-3">
+            <button class="btn btn-function rounded-xl h-12 text-sm font-semibold" onclick="percentage()">%</button>
+            <button class="btn btn-function rounded-xl h-12 text-sm font-semibold" onclick="showHistory()">History</button>
+        </div>
+    </div>
+    
+    <!-- History Modal -->
+    <div id="history-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full max-h-96 overflow-hidden">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold text-gray-800">Calculation History</h3>
+                    <button onclick="closeHistory()" class="text-gray-500 hover:text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div id="history-content" class="p-6 max-h-64 overflow-y-auto">
+                <div class="text-center text-gray-500">
+                    <div class="text-4xl mb-2">📊</div>
+                    <p>No calculations yet</p>
+                </div>
+            </div>
+            <div class="p-4 border-t">
+                <button onclick="clearHistory()" class="w-full bg-red-500 text-white py-2 rounded-lg hover:bg-red-600 transition-colors">
+                    Clear History
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '0';
+        let previousInput = '';
+        let operator = '';
+        let waitingForOperand = false;
+        let history = [];
+
+        const resultDisplay = document.getElementById('result');
+        const calculationDisplay = document.getElementById('calculation');
+
+        function updateDisplay() {
+            resultDisplay.textContent = formatNumber(currentInput);
+            
+            if (previousInput && operator) {
+                calculationDisplay.textContent = `${formatNumber(previousInput)} ${operator}`;
+            } else {
+                calculationDisplay.textContent = '';
+            }
+        }
+
+        function formatNumber(num) {
+            if (num.toString().length > 12) {
+                return parseFloat(num).toExponential(6);
+            }
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        function inputNumber(num) {
+            addRippleEffect(event.target);
+            
+            if (waitingForOperand) {
+                currentInput = num;
+                waitingForOperand = false;
+            } else {
+                currentInput = currentInput === '0' ? num : currentInput + num;
+            }
+            
+            updateDisplay();
+        }
+
+        function inputDecimal() {
+            addRippleEffect(event.target);
+            
+            if (waitingForOperand) {
+                currentInput = '0.';
+                waitingForOperand = false;
+            } else if (currentInput.indexOf('.') === -1) {
+                currentInput += '.';
+            }
+            
+            updateDisplay();
+        }
+
+        function inputOperator(nextOperator) {
+            addRippleEffect(event.target);
+            
+            // Clear previous operator highlighting
+            document.querySelectorAll('.btn-operator').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Highlight current operator
+            event.target.classList.add('active');
+            
+            const inputValue = parseFloat(currentInput);
+
+            if (previousInput === '') {
+                previousInput = inputValue;
+            } else if (operator) {
+                const currentValue = previousInput || 0;
+                const newValue = performCalculation(currentValue, inputValue, operator);
+
+                currentInput = String(newValue);
+                previousInput = newValue;
+            }
+
+            waitingForOperand = true;
+            operator = nextOperator;
+            updateDisplay();
+        }
+
+        function calculate() {
+            addRippleEffect(event.target);
+            
+            // Clear operator highlighting
+            document.querySelectorAll('.btn-operator').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            const inputValue = parseFloat(currentInput);
+
+            if (previousInput !== '' && operator) {
+                const currentValue = previousInput || 0;
+                const newValue = performCalculation(currentValue, inputValue, operator);
+                
+                // Add to history
+                const calculation = `${formatNumber(previousInput)} ${operator} ${formatNumber(currentInput)} = ${formatNumber(newValue)}`;
+                history.unshift(calculation);
+                if (history.length > 20) history.pop(); // Keep only last 20 calculations
+
+                currentInput = String(newValue);
+                previousInput = '';
+                operator = '';
+                waitingForOperand = true;
+                updateDisplay();
+            }
+        }
+
+        function performCalculation(firstOperand, secondOperand, operator) {
+            switch (operator) {
+                case '+':
+                    return firstOperand + secondOperand;
+                case '-':
+                    return firstOperand - secondOperand;
+                case '×':
+                    return firstOperand * secondOperand;
+                case '÷':
+                    if (secondOperand === 0) {
+                        alert('Cannot divide by zero!');
+                        return firstOperand;
+                    }
+                    return firstOperand / secondOperand;
+                default:
+                    return secondOperand;
+            }
+        }
+
+        function clearAll() {
+            addRippleEffect(event.target);
+            currentInput = '0';
+            previousInput = '';
+            operator = '';
+            waitingForOperand = false;
+            
+            // Clear operator highlighting
+            document.querySelectorAll('.btn-operator').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            updateDisplay();
+        }
+
+        function clearEntry() {
+            addRippleEffect(event.target);
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function backspace() {
+            addRippleEffect(event.target);
+            
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            
+            updateDisplay();
+        }
+
+        function toggleSign() {
+            addRippleEffect(event.target);
+            
+            if (currentInput !== '0') {
+                currentInput = currentInput.startsWith('-') 
+                    ? currentInput.slice(1) 
+                    : '-' + currentInput;
+            }
+            
+            updateDisplay();
+        }
+
+        function percentage() {
+            addRippleEffect(event.target);
+            
+            const value = parseFloat(currentInput);
+            currentInput = String(value / 100);
+            updateDisplay();
+        }
+
+        function showHistory() {
+            addRippleEffect(event.target);
+            
+            const modal = document.getElementById('history-modal');
+            const content = document.getElementById('history-content');
+            
+            if (history.length === 0) {
+                content.innerHTML = `
+                    <div class="text-center text-gray-500">
+                        <div class="text-4xl mb-2">📊</div>
+                        <p>No calculations yet</p>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = history.map(calc => `
+                    <div class="p-3 bg-gray-50 rounded-lg mb-2 text-sm font-mono">
+                        ${calc}
+                    </div>
+                `).join('');
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeHistory() {
+            document.getElementById('history-modal').classList.add('hidden');
+        }
+
+        function clearHistory() {
+            history = [];
+            closeHistory();
+        }
+
+        function addRippleEffect(element) {
+            element.classList.add('ripple');
+            setTimeout(() => {
+                element.classList.remove('ripple');
+            }, 300);
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            // Prevent default for calculator keys
+            if ('0123456789+-*/.='.includes(key) || key === 'Enter' || key === 'Escape' || key === 'Backspace') {
+                event.preventDefault();
+            }
+            
+            if ('0123456789'.includes(key)) {
+                inputNumber(key);
+            } else if (key === '.') {
+                inputDecimal();
+            } else if (key === '+') {
+                inputOperator('+');
+            } else if (key === '-') {
+                inputOperator('-');
+            } else if (key === '*') {
+                inputOperator('×');
+            } else if (key === '/') {
+                inputOperator('÷');
+            } else if (key === '=' || key === 'Enter') {
+                calculate();
+            } else if (key === 'Escape') {
+                clearAll();
+            } else if (key === 'Backspace') {
+                backspace();
+            } else if (key === '%') {
+                percentage();
+            }
+        });
+
+        // Close history modal when clicking outside
+        document.getElementById('history-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeHistory();
+            }
+        });
+
+        // Initialize display
+        updateDisplay();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'963053d606c33afe',t:'MTc1MzE1OTkzNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
